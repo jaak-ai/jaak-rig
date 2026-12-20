@@ -1,0 +1,5 @@
+{
+  "sum(increase(kube_pod_container_status_restarts_total{namespace=\"demo\"}[900s]))": {
+    "status": "success", "data": {"result": [{"value": [0, "2"]}]}
+  }
+}

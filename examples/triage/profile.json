@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "triage",
+  "profile_version": "1.1.0",
+  "identity": {
+    "agent_id": "agent-demo",
+    "owner": "demo",
+    "purpose": "Classify Grafana and Alertmanager alerts with read-only evidence and hand important or uncertain ones to a decider"
+  },
+  "soul": {
+    "path": "SOUL.md",
+    "sha256": "bc81a6af1a87cbb4134c1b58793e74eff247e203cf19ab590448f320ce829830"
+  },
+  "memory": {
+    "notes_roots": [
+      "notes",
+      "obsidian",
+      "context"
+    ],
+    "max_notes": 5,
+    "max_bytes_per_note": 4096,
+    "grants_permissions": false
+  },
+  "tools": [
+    {
+      "name": "prometheus_query",
+      "access": "read",
+      "max_calls": 6
+    },
+    {
+      "name": "loki_query",
+      "access": "read",
+      "max_calls": 3
+    },
+    {
+      "name": "tempo_search",
+      "access": "read",
+      "max_calls": 2
+    }
+  ],
+  "policies": {
+    "fail_closed_audit": true,
+    "environment_exclusions": [],
+    "forbidden_actions": [
+      "delete",
+      "write",
+      "restart",
+      "scale",
+      "silence",
+      "notify_external"
+    ]
+  },
+  "instructions": {
+    "path": "AGENTS.md",
+    "sha256": "e7b951318c4ee0d2c9cb35e9843fcd67a8bc6d522d4835224f52c38e37fe6b2c"
+  },
+  "connectors": [
+    "prometheus_query",
+    "loki_query",
+    "tempo_search"
+  ]
+}

@@ -1,0 +1,26 @@
+[package]
+name = "jaak-rig-examples"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+jaak-rig-core = { path = "../core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+jaak-rig-connectors = { path = "../connectors" }
+jaak-rig-runtime = { path = "../runtime" }
+rig-core = { version = "=0.47.2", default-features = false, features = ["test-utils"] }
+tokio = { version = "1", features = ["rt", "time"] }
+subtle = "2.6"
+httparse = "1"
+rig-http = { version = "=0.47.2", optional = true }
+http = { version = "1", optional = true }
+bytes = { version = "1", optional = true }
+
+[features]
+proxy = ["dep:rig-http", "dep:bytes", "dep:http"]
+
+[dev-dependencies]
+tempfile = "3"

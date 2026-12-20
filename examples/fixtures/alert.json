@@ -1,0 +1,9 @@
+{
+  "version": "4",
+  "status": "firing",
+  "alerts": [{
+    "status": "firing",
+    "fingerprint": "fictional-demo-01",
+    "labels": {"alertname": "Demo", "namespace": "demo", "severity": "warning"}
+  }]
+}
