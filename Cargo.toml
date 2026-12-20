@@ -1,3 +1,3 @@
 [workspace]
-members = ["core", "audit", "runtime", "connectors", "examples"]
+members = ["core", "audit", "runtime", "connectors", "examples", "labs/review"]
 resolver = "2"

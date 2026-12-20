@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentes con JAAK Rig</title>
+<style>
+:root{--navy:#112d40;--teal:#006557;--text:#1d3340;--muted:#526e7c;--line:#d5e2e6;--bg:#f4f8fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:25px}
+body{margin:0;color:var(--text);font:17px/1.6 system-ui,sans-serif;background:var(--bg)}
+header{background:var(--navy);color:white;padding:40px max(6vw,24px) 46px;border-bottom:5px solid #50d6b5}
+header div{max-width:1200px;margin:auto}
+header span,nav strong{font-size:.74rem;font-weight:720;letter-spacing:.18em;text-transform:uppercase;color:#83ead5}
+h1{font-size:clamp(2rem,4.4vw,3.5rem);line-height:1.13;letter-spacing:-.035em;margin:16px 0}
+header p{margin:0;color:#d1e7ed}
+main{max-width:1270px;margin:32px auto;padding:0 28px;display:grid;grid-template-columns:255px minmax(0,1fr);gap:32px}
+nav{align-self:start;position:sticky;top:24px;max-height:94vh;overflow:auto;font-size:.9rem;background:white;padding:20px;border:1px solid var(--line);border-radius:10px}
+nav strong{color:var(--teal)}nav ul{list-style:none;margin:6px 0;padding:0}nav li{padding:10px 0;border-bottom:1px solid var(--line)}nav a{text-decoration:none;display:block;color:var(--navy);font-weight:600}
+article{min-width:0;background:white;padding:clamp(16px,4vw,46px);border-radius:10px;border:1px solid var(--line)}
+article>p:first-child{font-size:.92rem;color:var(--muted);margin:0}
+h2{font-size:1.8rem;letter-spacing:-.028em;line-height:1.2;color:var(--navy);margin:2.5em 0 .7em;padding-top:1.2em;border-top:2px solid var(--line)}
+h2:first-of-type{margin-top:1em}h3{margin:1.65em 0 .5em;color:var(--teal);line-height:1.3}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration:underline}
+table{border-collapse:collapse;table-layout:fixed;width:100%;font-size:.91rem}th,td{padding:12px;vertical-align:top;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+tr:nth-child(even){background:#f5f9f9}th{background:#e4f2ef;color:#12483f}td:first-child{font-weight:600}
+code{font: .89em/1.55 ui-monospace,Menlo,monospace;color:#154c61;background:#ecf3f6;padding:.08em .2em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--navy);padding:18px 20px;border-radius:8px;overflow:auto;white-space:pre-wrap;margin:1.1em 0}
+pre code{font-size:.84rem;background:transparent;color:#efffff;padding:0}li{margin:.38em 0}
+@media(max-width:870px){main{display:block;padding:0 12px;margin:14px auto}nav{position:relative;top:0;max-height:none;margin-bottom:16px}nav li{padding:4px}td,th{padding:7px}body{font-size:16px}article{padding:16px}pre{padding:12px}}
+@media print{body{background:white;font-size:10.5pt}nav{display:none}main,article{display:block;padding:0;margin:0;border:0}header{background:white;color:var(--navy);padding:0 0 20px}header p,header span{color:var(--teal)}pre,pre code{color:#112d40;background:#edf4f7;overflow:visible;font-size:9pt}h2,h3{break-after:avoid}tr,pre{break-inside:avoid}table{font-size:9pt}h2{font-size:19pt;break-before:page;margin-top:0}h2:first-of-type{break-before:avoid}a{color:#154c61}}
+</style></head>
+<body>
+<header><div><span>JAAK &nbsp; / &nbsp; Manual de operación</span><h1>Agentes con JAAK Rig</h1><p>Configura un perfil, ejecuta una tarea y recupera su respuesta.</p></div></header>
+<main><nav aria-label="Índice"><strong>Contenido</strong><ul>
+<li><a href="#elige-el-trabajo" id="toc-elige-el-trabajo">1. Elige el trabajo</a></li>
+<li><a href="#primera-ejecución" id="toc-primera-ejecución">2. Primera ejecución</a></li>
+<li><a href="#asigna-una-tarea" id="toc-asigna-una-tarea">3. Asigna una tarea</a></li>
+<li><a href="#monitorización-y-triaje" id="toc-monitorización-y-triaje">4. Monitorización y triaje</a></li>
+<li><a href="#elegir-el-llm" id="toc-elegir-el-llm">5. Elegir el LLM</a></li>
+<li><a href="#programación-pruebas-y-documentación" id="toc-programación-pruebas-y-documentación">6. Programación, pruebas y documentación</a></li>
+<li><a href="#una-tarea-una-respuesta-y-salida" id="toc-una-tarea-una-respuesta-y-salida">7. Una tarea, una respuesta y salida</a></li>
+<li><a href="#diagnóstico-y-auditoría" id="toc-diagnóstico-y-auditoría">8. Diagnóstico y auditoría</a></li>
+</ul><a href="Manual.md">Versión Markdown ↗</a></nav><article>
+<p><strong>Manual de uso · Rig 0.47.2</strong></p>
+<p>Las instrucciones parten de la raíz del repositorio. El ejemplo de alertas usa capturas ficticias. El laboratorio de programación utiliza un modelo simulado. Ninguno requiere un servicio externo.</p>
+<h2 id="elige-el-trabajo">1. Elige el trabajo</h2>
+<p>Una misma entrada puede servir para medir un problema o decidir si merece revisión. Elige primero qué debe devolver el agente. Después selecciona sus datos, permisos y modelo.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Necesito</th>
+<th>Punto de partida</th>
+<th>Resultado</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vigilar reinicios</td>
+<td><code>observer</code></td>
+<td>Métricas y estado</td>
+<td>Probado con datos locales</td>
+</tr>
+<tr>
+<td>Clasificar una alerta</td>
+<td><code>triage</code></td>
+<td>Veredicto y recomendación local</td>
+<td>Probado con datos locales</td>
+</tr>
+<tr>
+<td>Vigilar otra combinación de métricas</td>
+<td>Copia de <code>observer</code></td>
+<td>Informe a medida</td>
+<td>Probado sin recompilar</td>
+</tr>
+<tr>
+<td>Revisar un cambio Rust</td>
+<td><code>labs/review</code></td>
+<td>Hallazgo estructurado</td>
+<td>Turno de Rig, respuesta simulada</td>
+</tr>
+<tr>
+<td>Proponer código, pruebas o documentación</td>
+<td>Aplicación propia sobre el runtime</td>
+<td>Propuesta revisable</td>
+<td>Requiere adaptador y modelo</td>
+</tr>
+<tr>
+<td>Ejecutar una tarea efímera</td>
+<td><code>agent-once</code></td>
+<td>JSON persistente y salida estándar</td>
+<td>Probado en Mac arm64. Job pendiente</td>
+</tr>
+</tbody>
+</table>
+<h2 id="primera-ejecución">2. Primera ejecución</h2>
+<p>Necesitas un entorno Unix con Rust instalado y las dependencias de Cargo en caché para trabajar sin conexión. Las órdenes usan el directorio de compilación predeterminado. Usa la misma terminal para las secciones 2 a 5.</p>
+<pre class="sh"><code>cargo build --locked --offline --bin agent-demo
+KIT=&quot;$PWD&quot;
+LAB=$(mktemp -d)
+BIN=&quot;$KIT/target/debug/agent-demo&quot;
+IN=&quot;$KIT/examples/fixtures&quot;
+for PERFIL in observer triage; do
+  &quot;$BIN&quot; run --profile &quot;$KIT/examples/$PERFIL&quot; \
+    --input &quot;$IN/alert.json&quot; --snapshot &quot;$IN/observations.json&quot; \
+    --journal &quot;$LAB/$PERFIL.jsonl&quot;
+done</code></pre>
+<p>Se procesa una alerta ficticia <code>Demo</code>, nivel <code>warning</code>, en el espacio <code>demo</code>. La captura contiene dos reinicios en 900 segundos. Puedes abrir <a href="../examples/fixtures/alert.json">la alerta</a> y <a href="../examples/fixtures/observations.json">las observaciones</a>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Perfil</th>
+<th>Campos que conviene mirar</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observador</td>
+<td><code>report.finding = attention</code>, <code>metrics[0].value = 2</code></td>
+<td>Encontró dos reinicios. No crea una recomendación.</td>
+</tr>
+<tr>
+<td>Triaje</td>
+<td><code>verdict = important</code>, <code>handoff = queued_local</code></td>
+<td>Registró una recomendación para un decisor separado.</td>
+</tr>
+</tbody>
+</table>
+<p>Consulta la bandeja y conserva la ruta de trabajo para inspeccionar los diarios.</p>
+<pre class="sh"><code>&quot;$BIN&quot; inbox --journal &quot;$LAB/triage.jsonl&quot;
+printf &#39;%s\n&#39; &quot;$LAB&quot;</code></pre>
+<p>Repite el comando <code>run</code> del mismo perfil y diario dentro de cinco minutos. La misma alerta devuelve <code>deduplicated</code>. Cambiar el perfil, el backend o la configuración requiere un diario nuevo. Conserva los anteriores hasta reconciliar los pendientes.</p>
+<h2 id="asigna-una-tarea">3. Asigna una tarea</h2>
+<h3 id="qué-cambia-en-cada-fichero">Qué cambia en cada fichero</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Fichero o carpeta</th>
+<th>Qué controla</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SOUL.md</code></td>
+<td>Identidad y forma de responder</td>
+<td>«Eres un observador de disponibilidad».</td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>Procedimiento y encabezado de la tarea</td>
+<td>Observar reinicios o clasificar alertas.</td>
+</tr>
+<tr>
+<td><code>profile.json</code></td>
+<td>Identidad, versión, hashes, permisos, conectores y límites</td>
+<td>Dos consultas de lectura como máximo.</td>
+</tr>
+<tr>
+<td><code>notes/</code>, <code>obsidian/</code>, <code>context/</code></td>
+<td>Antecedentes Markdown del perfil</td>
+<td>Datos ficticios sobre el servicio Demo.</td>
+</tr>
+<tr>
+<td><code>--input</code></td>
+<td>Caso concreto</td>
+<td>Un mensaje de Alertmanager o Grafana.</td>
+</tr>
+<tr>
+<td><code>--snapshot</code></td>
+<td>Evidencia disponible para esta ejecución</td>
+<td>Respuestas locales indexadas por consulta exacta.</td>
+</tr>
+<tr>
+<td><code>--journal</code></td>
+<td>Historial, reanudación y bandeja</td>
+<td>Un archivo fuera del perfil por configuración.</td>
+</tr>
+</tbody>
+</table>
+<p>En el ejemplo, la primera línea de <code>AGENTS.md</code> debe empezar en la primera columna. Copia <strong>una</strong> de estas líneas, seguida del procedimiento en texto.</p>
+<pre class="text"><code>&lt;!-- agent {&quot;task&quot;:&quot;observe&quot;,&quot;metrics&quot;:[&quot;restarts&quot;,&quot;not_ready&quot;]} --&gt;</code></pre>
+<pre class="text"><code>&lt;!-- agent {&quot;task&quot;:&quot;triage&quot;,&quot;review_warnings&quot;:true} --&gt;</code></pre>
+<p>La opción <code>review_warnings</code> eleva a revisión las advertencias activas que, de otro modo, se descartarían. Las alertas críticas se mantienen como importantes. El selector reconoce <code>observe</code> y <code>triage</code>. Un encabezado <code>task: coding</code> es inválido en este ejecutable. Las reglas locales solo interpretan las opciones programadas.</p>
+<h3 id="crea-un-observador-de-disponibilidad">Crea un observador de disponibilidad</h3>
+<p>Este ejercicio clona un perfil en un espacio temporal y cambia su tarea y presupuesto. La copia conserva sus propios directorios de notas. Revisa los documentos antes de recalcular los hashes. Un hash detecta cambios frente al manifiesto de confianza y no demuestra quién lo autorizó.</p>
+<pre class="sh"><code>NUEVO=&quot;$LAB/mi-observador&quot;
+cp -R &quot;$KIT/examples/observer&quot; &quot;$NUEVO&quot;
+cat &gt; &quot;$NUEVO/AGENTS.md&quot; &lt;&lt;&#39;DOC&#39;
+&lt;!-- agent {&quot;task&quot;:&quot;observe&quot;,&quot;metrics&quot;:[&quot;restarts&quot;,&quot;not_ready&quot;]} --&gt;
+Informa de reinicios y de contenedores no preparados.
+Si falta una medición, indica que la evidencia es incompleta.
+DOC
+printf &#39;%s\n&#39; &#39;Eres un observador de disponibilidad. Solo informas.&#39; &gt; &quot;$NUEVO/SOUL.md&quot;
+python3 - &quot;$NUEVO&quot; &lt;&lt;&#39;PY&#39;
+from pathlib import Path
+import hashlib, json, sys
+p = Path(sys.argv[1])
+f = p / &quot;profile.json&quot;
+cfg = json.loads(f.read_text())
+cfg[&quot;id&quot;] = &quot;mi-observador&quot;
+cfg[&quot;profile_version&quot;] = &quot;1.0.0&quot;
+cfg[&quot;identity&quot;] = dict(agent_id=&quot;obs-01&quot;, owner=&quot;demo&quot;, purpose=&quot;Disponibilidad&quot;)
+cfg[&quot;connectors&quot;] = [&quot;prometheus_query&quot;]
+cfg[&quot;tools&quot;] = [dict(name=&quot;prometheus_query&quot;, access=&quot;read&quot;, max_calls=2)]
+for k in [&quot;soul&quot;, &quot;instructions&quot;]:
+    doc = (p / cfg[k][&quot;path&quot;]).read_bytes()
+    cfg[k][&quot;sha256&quot;] = hashlib.sha256(doc).hexdigest()
+f.write_text(json.dumps(cfg, indent=2) + &quot;\n&quot;)
+PY
+&quot;$BIN&quot; run --profile &quot;$NUEVO&quot; --input &quot;$IN/alert.json&quot; \
+  --snapshot &quot;$IN/observations.json&quot; --journal &quot;$LAB/nuevo.jsonl&quot;</code></pre>
+<p><strong>Resultado comprobado.</strong> <code>restarts</code> vale 2. La captura carece de <code>not_ready</code>, que queda en <code>skipped</code> con valor <code>null</code>. El informe devuelve <code>incomplete</code>. Una medición ausente nunca se interpreta como cero. En un perfil real sustituye también las notas heredadas por las del nuevo agente.</p>
+<h2 id="monitorización-y-triaje">4. Monitorización y triaje</h2>
+<h3 id="selecciona-las-fuentes">Selecciona las fuentes</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Conector</th>
+<th>Métricas admitidas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prometheus_query</code></td>
+<td><code>still_firing</code>, <code>restarts</code>, <code>not_ready</code>, <code>edge_5xx</code>, <code>edge_volume</code></td>
+</tr>
+<tr>
+<td><code>loki_query</code></td>
+<td><code>log_volume</code>, <code>log_errors</code></td>
+</tr>
+<tr>
+<td><code>tempo_search</code></td>
+<td><code>error_traces</code></td>
+</tr>
+</tbody>
+</table>
+<p>Para observar reinicios y errores de registro, pide <code>["restarts","log_errors"]</code> en la tarea. Sustituye estos dos campos del manifiesto y prepara evidencia para las dos consultas.</p>
+<pre class="json"><code>{
+  &quot;connectors&quot;: [&quot;prometheus_query&quot;, &quot;loki_query&quot;],
+  &quot;tools&quot;: [
+    {&quot;name&quot;: &quot;prometheus_query&quot;, &quot;access&quot;: &quot;read&quot;, &quot;max_calls&quot;: 1},
+    {&quot;name&quot;: &quot;loki_query&quot;, &quot;access&quot;: &quot;read&quot;, &quot;max_calls&quot;: 1}
+  ]
+}</code></pre>
+<p>Cada lectura exige un conector habilitado, una herramienta permitida y presupuesto restante por alerta. Una instrucción o una nota no concede acceso. Con <code>tools: []</code> se deniegan las lecturas. Mantén <code>grants_permissions: false</code> y <code>fail_closed_audit: true</code>. La CLI carga un archivo local al arrancar. Para consultar sistemas vivos faltan un transporte GET autorizado, límites de tiempo y validación de las consultas en su entorno.</p>
+<h3 id="interpreta-la-respuesta">Interpreta la respuesta</h3>
+<ul>
+<li><strong>Observación.</strong> <code>observed</code> indica mediciones disponibles sin una señal de atención según las reglas. <code>attention</code> marca señales positivas, por ejemplo reinicios. <code>incomplete</code> indica que falta alguna medición solicitada.</li>
+<li><strong>Triaje.</strong> <code>important</code> y <code>needs_review</code> dejan una recomendación local. <code>not_important</code> conserva la decisión en el diario. Consulta <code>reasons</code>, la evidencia y los permisos efectivos antes de decidir.</li>
+<li><strong>Entrega.</strong> <code>queued_local</code> confirma persistencia en la bandeja. Para entregar a un tercero haría falta un consumidor que deduplique por identificador. El agente no reinicia servicios ni envía avisos.</li>
+<li><strong>Memoria.</strong> Se busca por nombre de alerta. Los fragmentos enmascarados se usan como contexto local no fiable. La prueba de protocolo omite esos fragmentos. No incluyas credenciales ni información personal en los documentos, las etiquetas o el caso.</li>
+</ul>
+<h3 id="elegir-entre-receptor-y-ejecución-única">Elegir entre receptor y ejecución única</h3>
+<p>Usa <code>run</code> cuando quien invoca el agente ya tiene un archivo de entrada. Usa <code>serve</code> únicamente para ensayos autorizados de recepción en <code>127.0.0.1</code>. Requiere <code>RIG_DEMO_TEST_BEARER</code> preexistente, acepta <code>POST /alerts</code> y puede limitar el número de conexiones con <code>--limit</code>. El entorno debe permitir escuchar en la interfaz local. Un Job usa <code>run</code> y termina.</p>
+<h2 id="elegir-el-llm">5. Elegir el LLM</h2>
+<h3 id="reglas-sin-red">Reglas sin red</h3>
+<p>El ejemplo usa Rig 0.47.2 y un transporte determinista. No realiza inferencia neuronal. El ejecutable carece de opciones <code>--backend</code> y <code>--model</code>. La característica opcional <code>proxy</code> prueba el protocolo con un cliente grabador y un dominio inválido. El esquema de perfiles rechaza campos desconocidos como <code>model</code>.</p>
+<h3 id="modelo-proporcionado-por-la-aplicación">Modelo proporcionado por la aplicación</h3>
+<p>El consumidor de la biblioteca elige un modelo de completado compatible con Rig. Lo construye en código de confianza y pasa el objeto como último argumento. Este fragmento explica la interfaz. El ejemplo compilable está en <a href="../labs/review/src/main.rs">src/main.rs</a>.</p>
+<pre class="rust"><code>let raw = jaak_rig_runtime::run_turn(
+    journal.clone(), &quot;review-demo&quot;, &amp;profile.profile.soul.sha256,
+    &amp;system, task.to_string(), model,
+)?;
+let answer: Review = serde_json::from_str(&amp;raw)?;</code></pre>
+<p>La firma del modelo es <code>rig_core::DynModel&lt;rig_core::operation::Completion&gt;</code>. En <a href="../labs/review/src/main.rs">el ejemplo</a>, busca <code>MockCompletionModel</code>. Para usar un LLM real, la aplicación debe construir el cliente autorizado del proveedor, seleccionar un identificador aprobado y convertir su modelo con <code>.erase()</code>. Actualiza también el origen de auditoría y el indicador de simulación. No guardes secretos en perfiles. Para permitir un alias por configuración habría que implementar y validar una lista cerrada en el consumidor. Esa opción aún no existe en el ejemplo.</p>
+<p>El runtime admite un turno, controla el orden de auditoría y rechaza respuestas de más de 8.192 bytes. El consumidor valida el contenido y registra el resultado aceptado. Invócalo desde un hilo sin un runtime Tokio activo.</p>
+<h2 id="programación-pruebas-y-documentación">6. Programación, pruebas y documentación</h2>
+<h3 id="revisa-un-cambio-de-código">Revisa un cambio de código</h3>
+<p>El ejemplo de programación vive en su propia carpeta y utiliza el runtime común directamente. Abre <a href="../labs/review/cambio.diff">el diff ficticio</a>, <a href="../labs/review/perfil/SOUL.md">la identidad</a> y <a href="../labs/review/perfil/AGENTS.md">la tarea</a>. El cambio sustituye una división comprobada por una división directa. El revisor espera un código de hallazgo y no tiene acceso al repositorio ni al intérprete de comandos.</p>
+<p>Necesitas Rust con las dependencias en caché. Ejecuta el ejemplo desde su propio directorio para que encuentre <code>perfil/</code>. Las variables <code>KIT</code> y <code>LAB</code> proceden de la sección 2.</p>
+<pre class="sh"><code>(
+  cd &quot;$KIT/labs/review&quot;
+  CARGO_TARGET_DIR=&quot;$LAB/review-build&quot; cargo run --offline --locked \
+    -- &quot;$LAB/revision.jsonl&quot;
+)</code></pre>
+<pre class="json"><code>{&quot;review&quot;:{&quot;finding&quot;:&quot;division_by_zero&quot;},&quot;simulated&quot;:true}</code></pre>
+<p><strong>Qué demuestra.</strong> Se ejecutaron la carga del perfil, los hooks de Rig, la validación de la respuesta y la escritura del diario. El doble de prueba devuelve un hallazgo prefijado. Aunque cambies el diff, responderá lo mismo. No demuestra que un LLM haya detectado el defecto. El diff se incorpora al compilar con <code>include_str!</code>. Usa un diario nuevo en cada ejecución.</p>
+<h3 id="otras-tareas-que-puedes-diseñar">Otras tareas que puedes diseñar</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Objetivo</th>
+<th>Entrada acotada</th>
+<th>Instrucción sugerida</th>
+<th>Qué comprobar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proponer una corrección</td>
+<td>Función y prueba fallida, ambas ficticias</td>
+<td>«Devuelve un parche mínimo y una prueba para divisor cero».</td>
+<td>El parche aplica en una copia aislada. Las pruebas pendientes se ejecutan en un entorno autorizado.</td>
+</tr>
+<tr>
+<td>Generar pruebas</td>
+<td>Firma y comportamiento esperado</td>
+<td>«Escribe tres casos para cero, negativo y límite superior».</td>
+<td>Los casos compilan y detectan el error previsto.</td>
+</tr>
+<tr>
+<td>Redactar documentación</td>
+<td>Interfaz pública y ejemplos aprobados</td>
+<td>«Entrega un ejemplo mínimo y dos posibles errores de uso».</td>
+<td>Cada opción existe en el código.</td>
+</tr>
+<tr>
+<td>Resumir un incidente</td>
+<td>Eventos saneados y ordenados</td>
+<td>«Separa hechos, hipótesis y evidencia ausente».</td>
+<td>Cada hecho remite a una observación.</td>
+</tr>
+</tbody>
+</table>
+<p>Estos flujos requieren un consumidor con un contrato de entrada y salida propio. Para convertir el laboratorio en un revisor real, sustituye el doble por un modelo aprobado, limita el tamaño de entrada y valida el resultado contra un esquema. Mantén la propuesta y la aplicación de cambios en procesos separados. Agregar <code>git_write</code>, <code>shell</code> o <code>restart</code> al JSON no instala una herramienta.</p>
+<h2 id="una-tarea-una-respuesta-y-salida">7. Una tarea, una respuesta y salida</h2>
+<h3 id="ejecuta-el-lanzador">Ejecuta el lanzador</h3>
+<p>Para probarlo desde las fuentes en el mismo equipo, reutiliza el ejecutable compilado en la sección 2. El lanzador acepta los perfiles incluidos en la demostración y no deja un servicio escuchando.</p>
+<pre class="sh"><code>rustc --edition=2021 -O job/once.rs -o &quot;$LAB/agent-once&quot;
+mkdir -p &quot;$LAB/salidas&quot;
+JOB_ID=demo-01 PROFILE=triage \
+  &quot;$LAB/agent-once&quot; &quot;$BIN&quot; examples examples/fixtures &quot;$LAB/salidas&quot;
+cat &quot;$LAB/salidas/demo-01/response.json&quot;
+&quot;$BIN&quot; inbox --journal &quot;$LAB/salidas/demo-01/audit.jsonl&quot;
+sh job/check.sh &quot;$BIN&quot; &quot;$LAB/agent-once&quot;</code></pre>
+<p>Si usas el paquete de macOS arm64 de una release, descomprímelo y verifica <code>shasum -a 256 -c SHA256SUMS</code> desde la carpeta extraída. El paquete incluye los ejecutables locales y los perfiles sintéticos. Ejemplo desde su raíz:</p>
+<pre class="sh"><code>OUT=$(mktemp -d)
+JOB_ID=demo-01 PROFILE=observer bin/agent-once-macos-arm64 \
+  bin/agent-demo-macos-arm64 examples examples/fixtures &quot;$OUT&quot;</code></pre>
+<p>Los binarios de laboratorio no tienen notarización de distribución. Si el sistema bloquea su ejecución, detente y consulta al responsable del equipo.</p>
+<p>Para otro trabajo elige un identificador nuevo de hasta 63 letras minúsculas, dígitos o guiones. Si existe el directorio, el lanzador se detiene para proteger los resultados. Cada ejecución usa un diario propio. Si el mismo evento llega con dos identificadores de trabajo distintos, el lanzador <strong>no deduplica entre Jobs</strong>. El productor debe decidir cuándo se trata de la misma petición.</p>
+<h3 id="contrato-de-respuesta">Contrato de respuesta</h3>
+<ol type="1">
+<li>El invocador asigna un identificador y entrega <code>alert.json</code> y <code>observations.json</code>.</li>
+<li>El lanzador reserva una carpeta exclusiva y ejecuta el perfil una vez. El agente sincroniza la auditoría antes de confirmar.</li>
+<li>El lanzador escribe <code>response.partial</code>, sincroniza el archivo y lo renombra a <code>response.json</code>. A continuación emite el JSON por salida estándar y termina.</li>
+<li>El invocador lee <code>/out/&lt;JOB_ID&gt;/response.json</code> en el volumen compartido. En un fallo del proceso hijo puede aparecer <code>failed.txt</code>. Una interrupción prematura puede dejar solo el diario o un archivo parcial. Nunca interpretes el parcial como respuesta. Comprueba el estado del proceso y reconcilia el diario antes de reintentar.</li>
+</ol>
+<p>La respuesta es un archivo y una línea JSON. No hay callback HTTP, publicación en una cola remota ni confirmación de lectura del consumidor.</p>
+<h3 id="docker-y-kubernetes">Docker y Kubernetes</h3>
+<p><strong>Plantilla local pendiente de ejecución.</strong> Consulta <a href="../job/Dockerfile">el Dockerfile</a>, <a href="../job/once.rs">el lanzador</a>, <a href="../job/input.yaml">la entrada ficticia</a> y <a href="../job/job.yaml">el Job</a>. La imagen prevista está basada en <code>scratch</code> y requiere dos ejecutables estáticos de Linux x86_64. La imagen no contiene credenciales, shell ni cliente de Kubernetes.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ajuste del Job</th>
+<th>Efecto previsto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>completions: 1</code>, <code>parallelism: 1</code></td>
+<td>Una finalización solicitada, sin paralelismo intencional.</td>
+</tr>
+<tr>
+<td><code>backoffLimit: 0</code>, <code>restartPolicy: Never</code></td>
+<td>Evita reintentos automáticos deliberados tras un fallo. No garantiza ejecución exactamente una vez ante fallos de infraestructura.</td>
+</tr>
+<tr>
+<td><code>activeDeadlineSeconds: 120</code></td>
+<td>Limita el tiempo activo del trabajo.</td>
+</tr>
+<tr>
+<td><code>ttlSecondsAfterFinished: 0</code></td>
+<td>Al quedar terminado o fallido, el Job es elegible para que el controlador TTL elimine el Job y sus pods. La limpieza es asíncrona.</td>
+</tr>
+<tr>
+<td><code>imagePullPolicy: Never</code></td>
+<td>La imagen debe estar precargada en el nodo Linux amd64.</td>
+</tr>
+<tr>
+<td><code>automountServiceAccountToken: false</code></td>
+<td>El pod no necesita credenciales del API para borrarse.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prerrequisitos del entorno.</strong> Un responsable del entorno debe disponer de un clúster de pruebas con controlador TTL, imagen local <code>agent-once:local-amd64</code>, ConfigMap ficticio <code>agent-fictional-input</code> y PVC existente <code>agent-results</code> escribible por el proceso 65532. El almacenamiento debe soportar bloqueo y sincronización de archivos y directorios. La plantilla usa montajes de archivo <code>subPath</code> para mantener entradas regulares. Comprueba que el nodo admite esos montajes y que el consumidor puede leer el PVC.</p>
+<p>El manifiesto utiliza <code>generateName</code> para obtener un nombre de trabajo nuevo. El lanzador recibe ese nombre mediante la etiqueta <code>batch.kubernetes.io/job-name</code>. El invocador debe conservar el nombre devuelto al crear el Job para encontrar la respuesta incluso si el pod ya desapareció. No dependas de recuperar los logs después de la limpieza. El PVC y el ConfigMap tienen ciclo de vida independiente. La limpieza del cómputo no borra los resultados. Define una retención separada con el propietario de los datos.</p>
+<h3 id="preparar-los-otros-destinos">Preparar los otros destinos</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Destino</th>
+<th>Entrega en este paquete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS Apple Silicon</td>
+<td>Dos binarios compilados y ejecutados localmente.</td>
+</tr>
+<tr>
+<td>macOS Intel</td>
+<td>Receta. Se requiere la biblioteca Rust para <code>x86_64-apple-darwin</code>.</td>
+</tr>
+<tr>
+<td>Linux x86_64</td>
+<td>Receta. Se requiere la biblioteca Rust para <code>x86_64-unknown-linux-musl</code>.</td>
+</tr>
+<tr>
+<td>Docker linux/amd64</td>
+<td>Dockerfile y script. No se generó un archivo de imagen.</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../job/build.sh">El script</a> comprueba que las bibliotecas existen antes de compilar. No las instala. Usa el código de este repositorio y la caché de Cargo. Para macOS Intel también hace falta un SDK compatible. Para Linux se usa el enlazador <code>rust-lld</code> y se comprueba que ambos ELF sean estáticos. Son recetas para ejecutar únicamente cuando estén disponibles los requisitos.</p>
+<pre class="sh"><code>cd &quot;$KIT&quot;
+sh job/build.sh macos-amd64
+sh job/build.sh linux-amd64</code></pre>
+<p>Para generar además una imagen y exportarla localmente en un entorno preparado con un motor Docker local compatible, indica su contexto. El ejemplo usa Colima. No realiza push. La salida del script indica dónde quedó el archivo tar. La construcción y la ejecución Linux siguen pendientes de validación.</p>
+<pre class="sh"><code>BUILD_LOCAL_IMAGE=1 LOCAL_DOCKER_CONTEXT=colima sh job/build.sh linux-amd64</code></pre>
+<p>La imagen construida en el motor local no aparece automáticamente en otros nodos. Prueba primero una entrada ficticia, comprueba que la respuesta del volumen coincide con stdout y que el segundo intento con el mismo identificador no sobrescribe archivos. En Kubernetes verifica también que el controlador retire el Job y el pod y que la respuesta siga accesible.</p>
+<h2 id="diagnóstico-y-auditoría">8. Diagnóstico y auditoría</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Qué comprobar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>profile invalid</code> o hashes distintos</td>
+<td>Revisa el contenido exacto, incluidos saltos de línea, y la versión de los dos documentos.</td>
+</tr>
+<tr>
+<td><code>invalid AGENTS.md task</code></td>
+<td>Usa un encabezado reconocido y una lista de métricas válidas sin repetidos.</td>
+</tr>
+<tr>
+<td><code>incomplete</code> o <code>skipped</code></td>
+<td>Comprueba conector, permiso, presupuesto, etiquetas y coincidencia exacta de la consulta en la captura.</td>
+</tr>
+<tr>
+<td><code>profile mismatch</code></td>
+<td>Recupera el perfil original para sus pendientes. Usa un diario distinto para la nueva identidad.</td>
+</tr>
+<tr>
+<td><code>401</code>, <code>413</code>, <code>503</code> en el receptor</td>
+<td>Autenticación rechazada, entrada demasiado grande o procesamiento sin confirmación durable, respectivamente.</td>
+</tr>
+<tr>
+<td>No aparece la respuesta del Job</td>
+<td>Comprueba el nombre generado, el montaje del PVC, el estado de terminación y el diario. Una eliminación del pod no demuestra éxito.</td>
+</tr>
+</tbody>
+</table>
+<p>Si tienes <code>jq</code>, puedes visualizar solo las etapas del diario. Esta lectura no sustituye la verificación de cadena realizada por <code>inbox</code>.</p>
+<pre class="sh"><code>jq -r &#39;[.seq, .kind] | @tsv&#39; &quot;$LAB/triage.jsonl&quot;</code></pre>
+<p>En una alerta importante busca, en orden, <code>rig_start</code>, <code>rig_completion</code>, <code>rig_settled</code>, <code>rig_result</code>, <code>decision</code>, <code>inbox_pending</code>, <code>completed</code> y <code>ack_ready</code>. Esta última marca indica que se pudo confirmar el procesamiento. No acredita la recepción por un servicio externo.</p>
+<p>La configuración de Docker y Kubernetes es una receta para un entorno de pruebas preparado. La ejecución del lanzador se validó localmente en macOS arm64. Las otras arquitecturas y la eliminación efectiva del pod requieren verificación específica.</p>
+</article></main></body></html>

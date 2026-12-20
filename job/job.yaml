@@ -1,0 +1,68 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: agent-once-
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 0
+  activeDeadlineSeconds: 120
+  template:
+    metadata:
+      labels:
+        app: agent-once
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/os: linux
+        kubernetes.io/arch: amd64
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: task
+          image: agent-once:local-amd64
+          imagePullPolicy: Never
+          env:
+            - name: JOB_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['batch.kubernetes.io/job-name']
+            - name: PROFILE
+              value: triage
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: "1"
+              memory: 256Mi
+          volumeMounts:
+            - name: result
+              mountPath: /out
+            - name: input
+              mountPath: /input/alert.json
+              subPath: alert.json
+              readOnly: true
+            - name: input
+              mountPath: /input/observations.json
+              subPath: observations.json
+              readOnly: true
+      volumes:
+        - name: result
+          persistentVolumeClaim:
+            claimName: agent-results
+        - name: input
+          configMap:
+            name: agent-fictional-input

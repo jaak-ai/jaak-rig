@@ -732,6 +732,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "review-lab"
+version = "0.1.0"
+dependencies = [
+ "jaak-rig-audit",
+ "jaak-rig-core",
+ "jaak-rig-runtime",
+ "rig-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "rig-agent"
 version = "0.47.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

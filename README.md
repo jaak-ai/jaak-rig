@@ -5,6 +5,31 @@ uses one executable and two independent folders of synthetic data. All crates
 have Cargo registry publication disabled. The workspace targets Unix and uses
 Rig 0.47.2. It was tested with Rust 1.100.1 on macOS.
 
+## Run a task
+
+[Manual en español](docs/Manual.md) · [Offline HTML](docs/Manual.html) · [Releases](https://github.com/jaak-ai/jaak-rig/releases)
+
+Start with the [observer](examples/observer) or [triage](examples/triage) profile.
+Both run offline on synthetic snapshots. The [code review lab](labs/review)
+passes a mock model to Rig and validates the result. Applications supply their
+own authorized model in Rust. Profile text cannot grant tools.
+
+For a single task, build both executables on a prepared Apple Silicon Mac
+with `sh job/build.sh macos-arm64`. Set `OUT` to the printed output directory.
+
+```sh
+sh job/check.sh "$OUT/agent-demo" "$OUT/agent-once"
+RESULTS=$(mktemp -d)
+JOB_ID=demo-1 PROFILE=observer "$OUT/agent-once" "$OUT/agent-demo" examples examples/fixtures "$RESULTS"
+cat "$RESULTS/demo-1/response.json"
+```
+
+The child exits after one response. Keep the results volume outside the
+container. The [Kubernetes Job](job/job.yaml) requests cleanup after completion
+and needs an existing results claim and a preloaded image. The Linux amd64,
+Docker and Intel Mac build paths are provided as unverified recipes.
+No application deployment is included.
+
 ## Library boundaries
 
 | Package | Responsibility |
