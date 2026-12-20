@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "observer",
+  "profile_version": "1.1.0",
+  "identity": {
+    "agent_id": "demo-observer",
+    "owner": "demo",
+    "purpose": "Summarize fictional metric snapshots only"
+  },
+  "soul": {
+    "path": "SOUL.md",
+    "sha256": "b25591eebc405c8cccc5e6c0abb12683ecfd80747df042224e097770cfb02b66"
+  },
+  "memory": {
+    "notes_roots": [
+      "notes",
+      "obsidian",
+      "context"
+    ],
+    "max_notes": 5,
+    "max_bytes_per_note": 4096,
+    "grants_permissions": false
+  },
+  "tools": [
+    {
+      "name": "prometheus_query",
+      "access": "read",
+      "max_calls": 1
+    }
+  ],
+  "policies": {
+    "fail_closed_audit": true,
+    "environment_exclusions": [],
+    "forbidden_actions": [
+      "delete",
+      "write",
+      "restart",
+      "scale",
+      "silence",
+      "notify_external"
+    ]
+  },
+  "instructions": {
+    "path": "AGENTS.md",
+    "sha256": "9687aed23119b2cf8d44c13242c9bfd4a7ad7ec364e77473f96c5f87ecf1f222"
+  },
+  "connectors": [
+    "prometheus_query"
+  ]
+}
