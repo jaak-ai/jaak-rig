@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-fictional-input
+immutable: true
+data:
+  alert.json: |
+    {
+      "version": "4",
+      "status": "firing",
+      "alerts": [{
+        "status": "firing",
+        "fingerprint": "fictional-demo-01",
+        "labels": {"alertname": "Demo", "namespace": "demo", "severity": "warning"}
+      }]
+    }
+  observations.json: |
+    {
+      "sum(increase(kube_pod_container_status_restarts_total{namespace=\"demo\"}[900s]))": {
+        "status": "success", "data": {"result": [{"value": [0, "2"]}]}
+      }
+    }

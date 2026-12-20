@@ -1,0 +1,2 @@
+-let ratio = total.checked_div(n);
++let ratio = total / n;

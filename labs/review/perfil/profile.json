@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "code-review-demo",
+  "profile_version": "1.0.0",
+  "identity": {
+    "agent_id": "reviewer-demo",
+    "owner": "demo",
+    "purpose": "Review a synthetic diff"
+  },
+  "soul": {
+    "path": "SOUL.md",
+    "sha256": "fe85358c145bc1e60aa46913c3c9d7fb6009a3c5aabde60d39063868456cdc79"
+  },
+  "memory": {
+    "notes_roots": [],
+    "max_notes": 5,
+    "max_bytes_per_note": 4096,
+    "grants_permissions": false
+  },
+  "tools": [],
+  "policies": {
+    "fail_closed_audit": true,
+    "environment_exclusions": [],
+    "forbidden_actions": [
+      "delete",
+      "write",
+      "restart",
+      "scale",
+      "silence",
+      "notify_external"
+    ]
+  },
+  "instructions": {
+    "path": "AGENTS.md",
+    "sha256": "ced67c6c77d800c08e7b8f3be6d80b54aed5f26d0d98358679535701d1ae99f0"
+  },
+  "connectors": []
+}
